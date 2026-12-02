@@ -22,3 +22,10 @@ class NetworkFailure extends Failure {
 class UnauthorizedFailure extends Failure {
   const UnauthorizedFailure(super.message);
 }
+
+/// The signed-in driver has no bus assigned for today — distinct from a
+/// generic [ServerFailure] so the UI can show a dedicated state instead of
+/// a retryable error.
+class NoBusAssignedFailure extends Failure {
+  const NoBusAssignedFailure(super.message);
+}

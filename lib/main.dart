@@ -6,6 +6,7 @@ import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/driver/presentation/cubit/today_trips_cubit.dart';
 import 'features/parent/presentation/cubit/link_request_cubit.dart';
 import 'features/parent/presentation/cubit/parent_gate_cubit.dart';
 
@@ -27,6 +28,7 @@ class _SmartSchoolTransportAppState extends State<SmartSchoolTransportApp> {
     _authCubit,
     createParentGateCubit: () => getIt<ParentGateCubit>(),
     createLinkRequestCubit: () => getIt<LinkRequestCubit>(),
+    createTodayTripsCubit: () => getIt<TodayTripsCubit>(),
   );
 
   @override

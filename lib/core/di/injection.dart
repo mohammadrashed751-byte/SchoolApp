@@ -11,6 +11,11 @@ import '../../features/auth/domain/usecases/register_driver.dart';
 import '../../features/auth/domain/usecases/register_parent.dart';
 import '../../features/auth/domain/usecases/register_supervisor.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/driver/data/datasources/driver_remote_data_source.dart';
+import '../../features/driver/data/repositories/driver_repository_impl.dart';
+import '../../features/driver/domain/repositories/driver_repository.dart';
+import '../../features/driver/domain/usecases/get_today_trips.dart';
+import '../../features/driver/presentation/cubit/today_trips_cubit.dart';
 import '../../features/parent/data/datasources/parent_remote_data_source.dart';
 import '../../features/parent/data/repositories/parent_repository_impl.dart';
 import '../../features/parent/domain/repositories/parent_repository.dart';
@@ -39,6 +44,7 @@ Future<void> initCoreDependencies() async {
 
   _registerAuthFeature();
   _registerParentFeature();
+  _registerDriverFeature();
 }
 
 void _registerAuthFeature() {
@@ -116,5 +122,25 @@ void _registerParentFeature() {
       submitLinkRequestUseCase: getIt<SubmitLinkRequest>(),
       getMyLinkRequestsUseCase: getIt<GetMyLinkRequests>(),
     ),
+  );
+}
+
+void _registerDriverFeature() {
+  getIt.registerLazySingleton<DriverRemoteDataSource>(
+    () => DriverRemoteDataSourceImpl(getIt<ApiClient>()),
+  );
+
+  getIt.registerLazySingleton<DriverRepository>(
+    () => DriverRepositoryImpl(getIt<DriverRemoteDataSource>()),
+  );
+
+  getIt.registerLazySingleton<GetTodayTrips>(
+    () => GetTodayTrips(getIt<DriverRepository>()),
+  );
+
+  // Factory, not a singleton: scoped to a single visit of /driver/home, same
+  // convention as ParentGateCubit.
+  getIt.registerFactory<TodayTripsCubit>(
+    () => TodayTripsCubit(getTodayTripsUseCase: getIt<GetTodayTrips>()),
   );
 }

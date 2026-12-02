@@ -11,6 +11,7 @@ import '../../features/auth/presentation/pages/register_supervisor_page.dart';
 import '../../features/auth/presentation/pages/role_selection_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
 import '../../features/auth/presentation/state/auth_state.dart';
+import '../../features/driver/presentation/cubit/today_trips_cubit.dart';
 import '../../features/driver/presentation/pages/driver_home_page.dart';
 import '../../features/parent/presentation/cubit/link_request_cubit.dart';
 import '../../features/parent/presentation/cubit/parent_gate_cubit.dart';
@@ -31,6 +32,7 @@ GoRouter buildAppRouter(
   AuthCubit authCubit, {
   required ParentGateCubit Function() createParentGateCubit,
   required LinkRequestCubit Function() createLinkRequestCubit,
+  required TodayTripsCubit Function() createTodayTripsCubit,
 }) {
   return GoRouter(
     initialLocation: AppRoutes.splash,
@@ -77,7 +79,10 @@ GoRouter buildAppRouter(
       ),
       GoRoute(
         path: AppRoutes.driverHome,
-        builder: (context, state) => const DriverHomePage(),
+        builder: (context, state) => BlocProvider<TodayTripsCubit>(
+          create: (_) => createTodayTripsCubit(),
+          child: const DriverHomePage(),
+        ),
       ),
       GoRoute(
         path: AppRoutes.supervisorHome,

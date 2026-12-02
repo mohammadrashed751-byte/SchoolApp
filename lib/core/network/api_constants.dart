@@ -10,4 +10,5 @@ class ApiConstants {
   static const String registerSupervisor = '/api/v1/auth/register/supervisor';
   static const String parentStudents = '/api/v1/parent/students';
   static const String parentLinkRequests = '/api/v1/parent/link-requests';
+  static const String driverTodayTrips = '/api/v1/driver/today-trips';
 }

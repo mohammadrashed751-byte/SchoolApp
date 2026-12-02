@@ -10,8 +10,10 @@ import 'package:flutter_app/core/router/app_router.dart';
 import 'package:flutter_app/features/auth/domain/entities/auth_user.dart';
 import 'package:flutter_app/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:flutter_app/features/auth/presentation/state/auth_state.dart';
+import 'package:flutter_app/features/driver/presentation/cubit/today_trips_cubit.dart';
 
 import '../../features/auth/presentation/pages/auth_test_mocks.dart';
+import '../../features/driver/presentation/pages/driver_test_mocks.dart';
 import '../../features/parent/presentation/pages/parent_test_mocks.dart';
 
 AuthUser _userWithRole(String roleCode) => AuthUser(
@@ -24,13 +26,18 @@ AuthUser _userWithRole(String roleCode) => AuthUser(
 /// [buildAppRouter] now requires factories for the /parent route's Cubits.
 /// Tests that never navigate to /parent pass factories that fail loudly if
 /// ever invoked, so an accidental dependency on them is caught immediately.
-GoRouter _routerWithoutParentFeature(AuthCubit cubit) {
+GoRouter _routerWithoutParentFeature(
+  AuthCubit cubit, {
+  TodayTripsCubit Function()? createTodayTripsCubit,
+}) {
   return buildAppRouter(
     cubit,
     createParentGateCubit: () =>
         throw StateError('ParentGateCubit should not be created in this test'),
     createLinkRequestCubit: () =>
         throw StateError('LinkRequestCubit should not be created in this test'),
+    createTodayTripsCubit: createTodayTripsCubit ??
+        () => throw StateError('TodayTripsCubit should not be created in this test'),
   );
 }
 
@@ -38,6 +45,7 @@ void main() {
   setUpAll(() {
     registerAuthUseCaseFallbackValues();
     registerParentUseCaseFallbackValues();
+    registerDriverUseCaseFallbackValues();
   });
 
   testWidgets(
@@ -47,9 +55,17 @@ void main() {
     when(() => getCurrentUser(any()))
         .thenAnswer((_) async => const Left(UnauthorizedFailure('No stored session')));
 
+    final getTodayTrips = MockGetTodayTrips();
+    when(() => getTodayTrips(any())).thenAnswer(
+      (_) async => const Left(NoBusAssignedFailure('No bus assigned today')),
+    );
+
     final cubit = TestAuthCubit(getCurrentUser: getCurrentUser);
     addTearDown(cubit.close);
-    final router = _routerWithoutParentFeature(cubit);
+    final router = _routerWithoutParentFeature(
+      cubit,
+      createTodayTripsCubit: () => buildTestTodayTripsCubit(getTodayTrips),
+    );
 
     await tester.pumpWidget(
       BlocProvider<AuthCubit>.value(
@@ -65,7 +81,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('logoutButton')), findsOneWidget);
-    expect(find.text('Driver'), findsWidgets);
+    expect(find.byKey(const Key('noBusAssignedText')), findsOneWidget);
   });
 
   testWidgets('AuthAuthenticated (Supervisor) at /login ends at /supervisor/home',
@@ -114,6 +130,8 @@ void main() {
         submitLinkRequest: submitLinkRequest,
         getMyLinkRequests: getMyLinkRequests,
       ),
+      createTodayTripsCubit: () =>
+          throw StateError('TodayTripsCubit should not be created in this test'),
     );
 
     await tester.pumpWidget(

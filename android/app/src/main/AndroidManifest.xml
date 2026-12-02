@@ -3,6 +3,12 @@
         android:label="flutter_app"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- TODO: replace with a real Google Maps API key (Android) before
+             the map screens will render tiles. Get one from
+             https://console.cloud.google.com/google/maps-apis -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="YOUR_GOOGLE_MAPS_API_KEY" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
